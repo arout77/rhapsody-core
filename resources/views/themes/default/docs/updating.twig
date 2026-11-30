@@ -8,30 +8,50 @@
 
     <hr>
 
-    <h2>Automated Update Command</h2>
+    <h2>Updating With Composer</h2>
     <p>
-        The recommended way to update your application is by using the <code>app:update</code> command. It orchestrates the entire update workflow to ensure a smooth deployment.
+        Rhapsody is distributed through Packagist, so updating the framework is a normal Composer update. The skeleton's <code>composer.json</code> registers hooks (<code>Rhapsody\Core\Composer\UpdateHooks</code>) that wrap the update in a safe workflow, so there is no separate update command to run.
     </p>
-    <pre class="command-line"><code class="language-bash">php rhapsody app:update</code></pre>
-    
+    <pre class="command-line"><code class="language-bash">composer update arout/rhapsody-core</code></pre>
+
     <h3>Update Workflow</h3>
-    <p>The command performs the following steps in sequence:</p>
     <ol>
-        <li><strong>Enters Maintenance Mode:</strong> Puts the site into maintenance mode to prevent access during the update.</li>
-        <li><strong>Fetches Latest Code:</strong> Forcefully resets your local branch to match the remote repository, ensuring all new files (like <code>.env.example</code>) are downloaded.</li>
-        <li><strong>Updates Dependencies:</strong> Runs <code>composer install</code>.</li>
-        <li><strong>Syncs Environment File:</strong> Safely appends any new variables from <code>.env.example</code> to your <code>.env</code> file without overwriting your settings.</li>
-        <li><strong>Runs Database Migrations:</strong> Applies any pending schema changes.</li>
-        <li><strong>Clears Caches:</strong> Flushes all route and application caches.</li>
-        <li><strong>Updates Version:</strong> Updates the <code>app_version</code> in your <code>config.php</code> file.</li>
-        <li><strong>Exits Maintenance Mode:</strong> Brings your application back online.</li>
+        <li><strong>Enters Maintenance Mode:</strong> Before Composer touches anything, a flag file is written to <code>storage/framework/down</code>.</li>
+        <li><strong>Updates Dependencies:</strong> Composer installs the new framework version.</li>
+        <li><strong>Syncs Environment File:</strong> Any new variables from <code>.env.example</code> are appended to your <code>.env</code> without overwriting your settings (the same as <code>php rhapsody env:sync</code>).</li>
+        <li><strong>Clears Caches:</strong> The Twig template cache and compiled route cache are deleted and OPcache is reset. The application data cache is not flushed; run <code>php rhapsody cache:clear</code> if you use a non-file cache driver.</li>
+        <li><strong>Exits Maintenance Mode:</strong> The flag file is removed and the site comes back online.</li>
     </ol>
+    <p>
+        The installed version is read live from Composer, so there is no <code>app_version</code> setting to keep in sync.
+    </p>
+
+    <h3>If a step fails</h3>
+    <p>
+        The site is deliberately left in maintenance mode so it never comes back half-updated. The error is printed by Composer and written to <code>storage/logs/update.log</code>. Fix the problem and rerun <code>composer update</code>, or delete <code>storage/framework/down</code> by hand to bring the site back.
+    </p>
+
+    <h3>Checking for a new version</h3>
+    <pre class="command-line"><code class="language-bash">php rhapsody app:check-version</code></pre>
+    <p>Checks Packagist for a newer release of <code>arout/rhapsody-core</code>.</p>
 
     <hr>
-    
+
+    <h2>Not Run Automatically</h2>
+    <p>
+        Two steps are intentionally left to you. Take a backup first with <code>php rhapsody db:backup --label=before-update</code>, then run the steps below when you are ready:
+    </p>
+    <pre class="command-line"><code class="language-bash">php rhapsody migrate
+php rhapsody skeleton:sync</code></pre>
+    <p>
+        <code>migrate</code> applies pending database migrations. <code>skeleton:sync</code> applies pending skeleton migrations, which bring your application's own files (new config keys, stub files) in line with the new core version.
+    </p>
+
+    <hr>
+
     <h2>After Updating</h2>
     <p>
-        After pulling the latest framework version, always run <code>php rhapsody env:sync</code>
+        The update hooks already run <code>env:sync</code>. If you ever update without them (for example a manual vendor copy), run <code>php rhapsody env:sync</code>
         to add any new environment variables required by the new version.
     </p>
 

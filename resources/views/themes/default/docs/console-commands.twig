@@ -64,6 +64,16 @@
                             <td class="px-4 py-4 text-slate-300">Deletes the generated route cache file, forcing the router to fall back to live definition parsing.</td>
                             <td class="px-4 py-4"><code class="command-syntax text-indigo-600 dark:text-indigo-400">php rhapsody route:clear</code></td>
                         </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono indigo-600 dark:text-indigo-400">build:proxies</td>
+                            <td class="px-4 py-4 text-slate-300">Pre-generates the lazy proxy classes for all container services so they are not built at runtime. See <a href="{{ base_url }}/docs/lazy-service-loading" class="underline">Lazy Service Loading</a>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax indigo-600 dark:text-indigo-400">php rhapsody build:proxies</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono indigo-600 dark:text-indigo-400">skeleton:sync</td>
+                            <td class="px-4 py-4 text-slate-300">Applies any pending skeleton migrations, bringing your application's own files (new config keys, stub files) in line with the installed <code class="text-slate-400">rhapsody-core</code> version. Applied migrations are tracked in <code class="text-slate-400">.skeleton_state</code>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax indigo-600 dark:text-indigo-400">php rhapsody skeleton:sync</code></td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -104,7 +114,7 @@
                         </tr>
                         <tr>
                             <td class="px-4 py-4 font-mono text-emerald-300">ask</td>
-                            <td class="px-4 py-4 text-slate-300">Searches the bundled framework docs and prints the best sections with links; in development with an API key, adds a short cited answer.</td>
+                            <td class="px-4 py-4 text-slate-300">Searches the bundled framework docs and prints the best sections with links; in development with an API key, adds a short cited answer. Options: <code>--no-ai</code> (docs sections only), <code>--top=N</code> (sections to retrieve, 1–10, default 4) and <code>--json</code>.</td>
                             <td class="px-4 py-4"><code class="command-syntax text-emerald-300">php rhapsody ask "what does the ask command do"</code></td>
                         </tr>
                         <tr>
@@ -132,6 +142,26 @@
                             <td class="px-4 py-4 text-slate-300">Processes and executes any outstanding pending sequential migration updates against your active database context.</td>
                             <td class="px-4 py-4"><code class="command-syntax text-emerald-300">php rhapsody migrate</code></td>
                         </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-emerald-300">db:backup</td>
+                            <td class="px-4 py-4 text-slate-300">Writes a verified SQL backup of the whole database to <code class="text-slate-400">storage/backups/</code> using PDO only (no <code>mysqldump</code> needed). Every table's row count is checked against the dump, and the command fails loudly if the file is incomplete. Options: <code>--label</code> (word added to the file name, default <code>manual</code>) and <code>--dir</code> (backup folder). MySQL / MariaDB only. See <a href="{{ base_url }}/docs/cli#database-backups" class="underline">Database Backups</a>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-emerald-300">php rhapsody db:backup --label=before-upgrade</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-emerald-300">auth:install</td>
+                            <td class="px-4 py-4 text-slate-300">Installs the authentication tables (users, password resets, etc.).</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-emerald-300">php rhapsody auth:install</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-emerald-300">make:react</td>
+                            <td class="px-4 py-4 text-slate-300">Scaffolds a new React component in <code class="text-slate-400">resources/js/components/</code>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-emerald-300">php rhapsody make:react ProfileCard</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-emerald-300">react:install</td>
+                            <td class="px-4 py-4 text-slate-300">Scaffolds the React + Vite integration for your application. See <a href="{{ base_url }}/docs/react" class="underline">React</a>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-emerald-300">php rhapsody react:install</code></td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -156,14 +186,105 @@
                     </thead>
                     <tbody class="divide-y divide-slate-700/50">
                         <tr>
-                            <td class="px-4 py-4 font-mono text-amber-300">check-version</td>
-                            <td class="px-4 py-4 text-slate-300">Queries upstream sources to check if a newer release of the <code class="text-slate-400">rhapsody-core</code> framework core package is available.</td>
-                            <td class="px-4 py-4"><code class="command-syntax text-amber-300">php rhapsody check-version</code></td>
+                            <td class="px-4 py-4 font-mono text-amber-300">app:check-version</td>
+                            <td class="px-4 py-4 text-slate-300">Checks Packagist for a newer release of <code class="text-slate-400">arout/rhapsody-core</code>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-amber-300">php rhapsody app:check-version</code></td>
                         </tr>
                         <tr>
-                            <td class="px-4 py-4 font-mono text-amber-300">update</td>
-                            <td class="px-4 py-4 text-slate-300">Leverages Composer under the hood to fetch, lock, and integrate the latest framework core codebase.</td>
-                            <td class="px-4 py-4"><code class="command-syntax text-amber-300">php rhapsody update</code></td>
+                            <td class="px-4 py-4 font-mono text-amber-300">composer update</td>
+                            <td class="px-4 py-4 text-slate-300">Updating is done through Composer, not a Rhapsody command. Composer hooks put the site in maintenance mode, sync <code class="text-slate-400">.env</code>, and clear caches. See <a href="{{ base_url }}/docs/updating" class="underline">Updating The Framework</a>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-amber-300">composer update arout/rhapsody-core</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION 4 ==================== -->
+        <section class="section-card dark:bg-gray-700 backdrop-blur-sm p-6 mb-10">
+            <h2 class="text-2xl font-bold text-sky-300 flex items-center gap-2 mb-4">
+                <span class="text-3xl">📬</span> Queue Commands
+            </h2>
+            <p class="text-slate-400 mb-6 text-sm">
+                Manage the persistent database-backed queue. See <a href="{{ base_url }}/docs/queue" class="underline">Persistent Queue</a>.
+            </p>
+            <div class="overflow-x-auto">
+                <table class="w-full bg-gray-100 dark:bg-gray-800 text-sm text-left">
+                    <thead class="text-xs uppercase text-gray-400 dark:text-black border-b border-gray-300 dark:border-gray-600">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 font-semibold">Command</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Description</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Syntax</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-sky-300">queue:install</td>
+                            <td class="px-4 py-4 text-slate-300">Publishes the queue tables migration into <code class="text-slate-400">db/migrations</code>. Pass <code>--migrate</code> to run the migrations straight afterwards.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-sky-300">php rhapsody queue:install --migrate</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-sky-300">queue:work</td>
+                            <td class="px-4 py-4 text-slate-300">Processes queued jobs, as a long-running daemon or from cron. Options: <code>--queue</code>/<code>-q</code> (comma-separated, highest priority first, default <code>default</code>), <code>--sleep</code> (seconds when empty, default 3), <code>--max-jobs</code>, <code>--max-time</code>, <code>--memory</code> (MB, default 128) and <code>--stop-when-empty</code> (exit once the queues are empty; use this from cron).</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-sky-300">php rhapsody queue:work --queue=high,default</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-sky-300">queue:failed</td>
+                            <td class="px-4 py-4 text-slate-300">Lists jobs that failed permanently.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-sky-300">php rhapsody queue:failed</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-sky-300">queue:retry</td>
+                            <td class="px-4 py-4 text-slate-300">Puts a failed job back on the queue, by id, or all of them with <code>all</code>.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-sky-300">php rhapsody queue:retry all</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-sky-300">queue:flush</td>
+                            <td class="px-4 py-4 text-slate-300">Permanently deletes every failed job. Asks for confirmation unless <code>--force</code>/<code>-f</code> is passed.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-sky-300">php rhapsody queue:flush --force</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION 5 ==================== -->
+        <section class="section-card dark:bg-gray-700 backdrop-blur-sm p-6 mb-10">
+            <h2 class="text-2xl font-bold text-rose-300 flex items-center gap-2 mb-4">
+                <span class="text-3xl">🧩</span> Module Commands
+            </h2>
+            <p class="text-slate-400 mb-6 text-sm">
+                Manage Composer-based modules. See <a href="{{ base_url }}/docs/modules" class="underline">Modules</a>.
+            </p>
+            <div class="overflow-x-auto">
+                <table class="w-full bg-gray-100 dark:bg-gray-800 text-sm text-left">
+                    <thead class="text-xs uppercase text-gray-400 dark:text-black border-b border-gray-300 dark:border-gray-600">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 font-semibold">Command</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Description</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Syntax</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-rose-300">module:list</td>
+                            <td class="px-4 py-4 text-slate-300">Lists every discovered <code class="text-slate-400">rhapsody-module</code> package, whether it is installed, and whether it actually booted.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-rose-300">php rhapsody module:list</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-rose-300">module:install</td>
+                            <td class="px-4 py-4 text-slate-300">Runs the module's <code>install()</code> hook once and activates it.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-rose-300">php rhapsody module:install acme/welcome-bonus</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-rose-300">module:uninstall</td>
+                            <td class="px-4 py-4 text-slate-300">Runs the module's <code>uninstall()</code> hook and deactivates it. Asks for confirmation unless <code>--force</code>/<code>-f</code> is passed.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-rose-300">php rhapsody module:uninstall acme/welcome-bonus --force</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-4 font-mono text-rose-300">module:health</td>
+                            <td class="px-4 py-4 text-slate-300">Reports modules that failed to boot, plus live dependency checks from modules implementing <code>ModuleHealthCheckInterface</code>. Exits non-zero if anything is unhealthy, so it is safe to use as a deploy or cron gate.</td>
+                            <td class="px-4 py-4"><code class="command-syntax text-rose-300">php rhapsody module:health</code></td>
                         </tr>
                     </tbody>
                 </table>

@@ -18,6 +18,7 @@ use Rhapsody\Core\Cache\RedisCacheDriver;
 use Rhapsody\Core\Commands\CacheClearCommand;
 use Rhapsody\Core\Commands\CacheWarmCommand;
 use Rhapsody\Core\Commands\CheckVersionCommand;
+use Rhapsody\Core\Commands\DbBackupCommand;
 use Rhapsody\Core\Commands\EnvSyncCommand;
 use Rhapsody\Core\Commands\MakeControllerCommand;
 use Rhapsody\Core\Commands\MakeEventCommand;
@@ -467,6 +468,18 @@ $container->bind(MakeModelCommand::class, function () use ($basePath) {
 
 $container->bind(MigrateCommand::class, function ($c) use ($basePath) {
     return new MigrateCommand($basePath, $c->resolve(\Rhapsody\Core\Database::class));
+});
+
+$container->bind(DbBackupCommand::class, function ($c) use ($basePath, $config) {
+    $db = is_array($config['database'] ?? null) ? $config['database'] : [];
+
+    $backup = new \Rhapsody\Core\Services\DatabaseBackup(
+        static fn(): PDO => $c->resolve(\Rhapsody\Core\Database::class)->getConnection(),
+        is_string($db['driver'] ?? null) ? $db['driver'] : 'mysql',
+        is_string($db['dbname'] ?? null) ? $db['dbname'] : '',
+    );
+
+    return new DbBackupCommand($backup, $basePath);
 });
 
 $container->bind(SkeletonSyncCommand::class, function () use ($basePath) {

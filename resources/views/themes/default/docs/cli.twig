@@ -46,6 +46,39 @@
 
     <hr>
 
+    <h2 id="database-backups">Database Backups</h2>
+    <p>The <code>db:backup</code> command writes a complete SQL dump of the current database into <code>storage/backups/</code>. It uses PDO only, so no <code>mysqldump</code> binary is required, and it is safe to run before a risky migration or an upgrade.</p>
+    <pre class="command-line"><code class="language-bash">php rhapsody db:backup --label=before-upgrade</code></pre>
+    <table class="w-full text-left border-collapse mb-6">
+        <thead>
+            <tr class="border-b border-gray-300 dark:border-gray-600">
+                <th class="py-2 pr-4">Option</th>
+                <th class="py-2">What it does</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="border-b border-gray-200 dark:border-gray-700">
+                <td class="py-2 pr-4"><code>--label=NAME</code></td>
+                <td class="py-2">A word added to the file name (default <code>manual</code>), e.g. <code>mydb_20261130-084500_before-upgrade.sql</code>.</td>
+            </tr>
+            <tr class="border-b border-gray-200 dark:border-gray-700">
+                <td class="py-2 pr-4"><code>--dir=PATH</code></td>
+                <td class="py-2">Write the backup somewhere other than <code>storage/backups</code>.</td>
+            </tr>
+        </tbody>
+    </table>
+    <h3>How it verifies the backup</h3>
+    <ul>
+        <li>All tables are read inside a single consistent snapshot, so the dump is internally consistent even on a live database.</li>
+        <li>Each table's dumped row count is compared with a <code>COUNT(*)</code> from the same snapshot.</li>
+        <li>The file is written as <code>.sql.partial</code> and renamed only after its size and a completion marker check out. On any failure the partial file is removed and the command exits non-zero with <code>Backup FAILED</code>.</li>
+    </ul>
+    <p>On success it prints the table and row counts, the file path, and the command to restore it:</p>
+    <pre class="command-line"><code class="language-bash">mysql -u root -p mydb &lt; "storage/backups/mydb_20261130-084500_before-upgrade.sql"</code></pre>
+    <p><strong>Note:</strong> <code>db:backup</code> currently supports MySQL / MariaDB only. With any other driver it stops with an explanatory error rather than writing a partial backup.</p>
+
+    <hr>
+
     <h2>Caching</h2>
     <p>Rhapsody provides caching mechanisms to improve your application's performance in production. The console provides commands to manage these caches.</p>
 

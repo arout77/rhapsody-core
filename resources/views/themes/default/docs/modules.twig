@@ -636,6 +636,10 @@ php rhapsody module:list
                 <td class="py-2 pr-4"><code>module:uninstall {name} [--force]</code></td>
                 <td class="py-2">Runs <code>uninstall()</code> and deactivates the module. Prompts for confirmation first (since <code>uninstall()</code> may delete data) unless <code>--force</code>/<code>-f</code> is passed.</td>
             </tr>
+            <tr class="border-b border-gray-200 dark:border-gray-700">
+                <td class="py-2 pr-4"><code>module:health</code></td>
+                <td class="py-2">Reports modules that failed to boot, plus live checks from any module whose provider implements <code>ModuleHealthCheckInterface</code> (its <code>healthCheck(ModuleContext $context)</code> method). Exits non-zero if anything is unhealthy, so it works as a deploy or cron gate.</td>
+            </tr>
         </tbody>
     </table>
     <p><strong>Note:</strong> <code>module:uninstall</code> does not remove the package from <code>vendor/</code> — that's a separate, deliberate step if you also want the code itself gone:</p>
