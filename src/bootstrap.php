@@ -619,9 +619,23 @@ Router::setMiddlewareConfig($middlewareConfig);
 // not using the cache) — meaning every app route was registered twice on
 // every non-cached request.
 $routeCachePath = $basePath . '/storage/cache/routes/routes.php';
+$cachedRoutes = null;
 if (file_exists($routeCachePath) && ($config['app_env'] ?? 'production') === 'production') {
-    $routes = require $routeCachePath;
-    Router::setRoutes($routes);
+    try {
+        $payload = require $routeCachePath;
+    } catch (\Throwable) {
+        // Unreadable or legacy-format cache: fall back to the live route files.
+        $payload = null;
+    }
+
+    if (is_array($payload) && ($payload['version'] ?? null) === 1 && is_array($payload['routes'] ?? null)) {
+        /** @var list<array{method: string, path: string, callback: array{0: string, 1: string}, middleware: list<string>, name: string|null}> $cachedRoutes */
+        $cachedRoutes = array_values($payload['routes']);
+    }
+}
+
+if ($cachedRoutes !== null) {
+    Router::loadCachedRoutes($cachedRoutes);
 } else {
     // 1. Framework-defined routes (login, docs, password reset, social auth, etc.)
     if (file_exists($basePath . '/vendor/arout/rhapsody-core/src/routes.php')) {

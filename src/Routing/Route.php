@@ -1,6 +1,15 @@
 <?php
 namespace Rhapsody\Core\Routing;
 
+/**
+ * @phpstan-type CachedRoute array{
+ *     method: string,
+ *     path: string,
+ *     callback: array{0: string, 1: string},
+ *     middleware: list<string>,
+ *     name: string|null
+ * }
+ */
 class Route
 {
     protected string $method;
@@ -112,5 +121,67 @@ class Route
     public function getName(): ?string
     {
         return $this->name;
+    }
+
+    // --- Route cache support ---
+
+    /**
+     * Only [ControllerClass::class, 'method'] callbacks can be written to the
+     * route cache. Closures and pre-built controller instances cannot be
+     * represented as plain data.
+     */
+    public function isCacheable(): bool
+    {
+        return is_array($this->callback)
+            && count($this->callback) === 2
+            && isset($this->callback[0], $this->callback[1])
+            && is_string($this->callback[0])
+            && is_string($this->callback[1]);
+    }
+
+    /**
+     * Export this route as plain scalars/arrays (safe for var_export).
+     *
+     * @return CachedRoute
+     * @throws \LogicException If the callback is a closure or object.
+     */
+    public function toCacheArray(): array
+    {
+        if (! is_array($this->callback) || ! $this->isCacheable()) {
+            throw new \LogicException(sprintf(
+                'Route %s %s uses a closure or object callback and cannot be cached.',
+                $this->method,
+                $this->path
+            ));
+        }
+
+        return [
+            'method'     => $this->method,
+            'path'       => $this->path,
+            'callback'   => [(string) $this->callback[0], (string) $this->callback[1]],
+            'middleware' => $this->middleware,
+            'name'       => $this->name,
+        ];
+    }
+
+    /**
+     * Rebuild a route from {@see toCacheArray()} output. Re-registers the
+     * route name so Router::generateUrl() keeps working from the cache.
+     *
+     * @param CachedRoute $data
+     */
+    public static function fromCacheArray(array $data): self
+    {
+        $route = new self($data['method'], $data['path'], $data['callback']);
+
+        foreach ($data['middleware'] as $middleware) {
+            $route->middleware($middleware);
+        }
+
+        if ($data['name'] !== null) {
+            $route->name($data['name']);
+        }
+
+        return $route;
     }
 }

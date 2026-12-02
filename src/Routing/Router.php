@@ -9,6 +9,8 @@ use Rhapsody\Core\Request;
 use Rhapsody\Core\Response;
 
 /**
+ * @phpstan-import-type CachedRoute from Route
+ *
  * The Rhapsody Router.
  *
  * Responsible for matching incoming requests to controller actions,
@@ -314,6 +316,31 @@ class Router implements \Rhapsody\Core\Contracts\RouterInterface
     public static function setRoutes(array $routes): void
     {
         self::$routes = $routes;
+    }
+
+    /**
+     * Forgets every registered route, named route and the matched route.
+     * Used by route:cache so the compiled file only contains what the
+     * route files themselves register.
+     */
+    public static function clearRoutes(): void
+    {
+        self::$routes       = [];
+        self::$namedRoutes  = [];
+        self::$matchedRoute = null;
+    }
+
+    /**
+     * Appends routes loaded from the compiled route cache (including their
+     * names) to whatever is already registered, e.g. by modules.
+     *
+     * @param list<CachedRoute> $cached
+     */
+    public static function loadCachedRoutes(array $cached): void
+    {
+        foreach ($cached as $entry) {
+            self::$routes[] = Route::fromCacheArray($entry);
+        }
     }
 
     public static function addNamedRoute(string $name, Route $route): void
