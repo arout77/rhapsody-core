@@ -262,6 +262,12 @@ CSS;
     #rhapsody-debug-toolbar-panel { display: none; padding: 20px; background-color: #1F2937; border-top: 1px solid #374151; max-height: 40vh; overflow-y: auto; }
     #rhapsody-debug-toolbar-panel h3 { font-size: 1.5rem; font-weight: bold; border-bottom: 1px solid #4B5563; padding-bottom: 10px; margin: 0 0 15px 0; }
     #rhapsody-debug-toolbar-panel pre { background: #111827; padding: 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; }
+    #rhapsody-debug-toolbar .toolbar-dismiss { padding: 0 14px; border-right: none; border-left: 1px solid #374151; font-size: 20px; line-height: 1; color: #9CA3AF; }
+    #rhapsody-debug-toolbar .toolbar-dismiss:hover { color: #F9FAFB; }
+    #rhapsody-debug-toolbar.is-dismissed { display: none; }
+    #rhapsody-debug-toolbar-pill { display: none; position: fixed; right: 12px; bottom: 12px; z-index: 99999; padding: 6px 12px; background-color: #4f46e5; color: #fff; border: none; border-radius: 999px; font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.35); opacity: 0.85; }
+    #rhapsody-debug-toolbar-pill:hover { opacity: 1; }
+    #rhapsody-debug-toolbar.is-dismissed + #rhapsody-debug-toolbar-pill { display: block; }
     .query-item { border-bottom: 1px solid #374151; padding: 10px 0; }
     .query-item:last-child { border-bottom: none; }
     .query-sql { font-family: monospace; color: #A5B4FC; margin-bottom: 5px; }
@@ -293,9 +299,22 @@ CSS;
                     {$memoryPropsJson}
                 </script>
             </div>
+
+            <div class="toolbar-item toolbar-dismiss" id="toolbar-dismiss-btn" title="Hide toolbar (click the Rhapsody tab to bring it back)" role="button" aria-label="Hide debug toolbar">&times;</div>
         </div>
     </div>
 </div>
+<button type="button" id="rhapsody-debug-toolbar-pill" title="Show debug toolbar">Rhapsody</button>
+<script>
+    // Apply the saved state before first paint so a dismissed toolbar never flashes.
+    (function () {
+        try {
+            if (localStorage.getItem('rhapsody.toolbar.dismissed') === '1') {
+                document.getElementById('rhapsody-debug-toolbar').classList.add('is-dismissed');
+            }
+        } catch (e) {}
+    })();
+</script>
 
 {$assistAssets}
 <script>
@@ -394,6 +413,28 @@ function showCopySuccess() {
                 }
             });
         });
+
+        const dismissBtn = document.getElementById('toolbar-dismiss-btn');
+        const pill = document.getElementById('rhapsody-debug-toolbar-pill');
+
+        const setDismissed = (dismissed) => {
+            if (dismissed) {
+                panel.style.display = 'none';
+                activePanel = null;
+                items.forEach(i => i.classList.remove('active'));
+            }
+            toolbar.classList.toggle('is-dismissed', dismissed);
+            try {
+                if (dismissed) {
+                    localStorage.setItem('rhapsody.toolbar.dismissed', '1');
+                } else {
+                    localStorage.removeItem('rhapsody.toolbar.dismissed');
+                }
+            } catch (e) {}
+        };
+
+        dismissBtn.addEventListener('click', () => setDismissed(true));
+        pill.addEventListener('click', () => setDismissed(false));
 
         closeBtn.addEventListener('click', (e) => {
             if (e.target === closeBtn) {
