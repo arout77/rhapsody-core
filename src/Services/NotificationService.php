@@ -201,7 +201,25 @@ class NotificationService
                 <span style="font-weight: bold; font-size: 10px; padding: 2px 8px; border-radius: 9999px; margin-right: 12px; background-color: #BE185D; color: #fff;">UPDATE</span>
                 A new version of Rhapsody is available: <strong>&nbsp;{$latest}</strong>&nbsp;(you're on {$current})
                 <a href="{$url}" target="_blank" rel="noopener" style="color: #60A5FA; font-weight: bold; text-decoration: underline; margin-left: 16px;">View on Packagist</a>
+                <button type="button" id="rhapsody-update-banner-close" title="Dismiss until the next release" aria-label="Dismiss update notice" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9CA3AF; font-size: 20px; line-height: 1; cursor: pointer; padding: 4px 8px;">&times;</button>
             </div>
+            <script>
+                (function () {
+                    var banner = document.getElementById('rhapsody-update-banner');
+                    var key = 'rhapsody.update.dismissed';
+                    var version = '{$latest}';
+                    try {
+                        if (localStorage.getItem(key) === version) {
+                            banner.remove();
+                            return;
+                        }
+                    } catch (e) {}
+                    document.getElementById('rhapsody-update-banner-close').addEventListener('click', function () {
+                        try { localStorage.setItem(key, version); } catch (e) {}
+                        banner.remove();
+                    });
+                })();
+            </script>
         HTML;
     }
 }
