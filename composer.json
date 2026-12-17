@@ -11,7 +11,7 @@
         "filp/whoops": "^2.18",
         "guzzlehttp/guzzle": "^7.8",
         "intervention/image": "^3.11",
-        "predis/predis": "^2.2",
+        "predis/predis": "^3.8.1",
         "robmorgan/phinx": "^0.16.10",
         "spiral/roadrunner-cli": "^2.7",
         "symfony/cache": "^7.0",
